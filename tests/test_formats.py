@@ -10,7 +10,7 @@ def test_pack_round_trip(tmp_path):
     path = tmp_path / "t.pack"
     path.write_bytes(packfile.build(files))
     pack = packfile.Pack(path)
-    assert pack.type == packfile.MOD
+    assert pack.type == packfile.MOVIE
     assert {n: pack.read(n) for n in pack.entries} == files
 
 

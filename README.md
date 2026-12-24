@@ -19,6 +19,12 @@ For the last two, copy `local.example.toml` to `local.toml` and set the game fol
 
 **Release:** push a tag such as `v1.0.0` (`v1.0.0-beta1` for a pre-release). GitHub tests, builds, and publishes the zip.
 
-This repository holds no game files and no English game text: `data/layout.tsv` has string keys and hashes, and
-`data/fonts.json` has font measurements. The game loads only `text\localisation.loc` and `text\ui.loc`, so the pack
-replaces both files whole, which is why a release needs every string.
+**Translations:** `translations/strings.tsv` is keyed by a hash of the English. `translations/overrides.tsv` sets single keys
+where one wording does not fit every use. `glossary/` has the agreed terms and style rules. `python tools/strings.py`
+prepares, checks and merges batches of untranslated text.
+
+This repository holds no game files. The only English from the game is the short names and terms in `glossary/`;
+`data/layout.tsv` has string keys and hashes, and `data/fonts.json` has font measurements.
+
+The game loads only `text\localisation.loc` and `text\ui.loc`, so the pack replaces both files whole, which is why a
+release needs every string. It is a movie-type pack because the game reads `localisation.loc` before it loads mod packs.

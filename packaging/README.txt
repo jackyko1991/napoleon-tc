@@ -10,11 +10,7 @@ Napoleon: Total War 繁體中文化
   執行 uninstall.bat。
 
 手動安裝
-  1. 把 napoleon_tc.pack 複製到遊戲的 data 資料夾。
-  2. 在以下檔案加入一行（檔案不存在就新建，並以 UTF-16 LE 編碼儲存）：
-       %APPDATA%\The Creative Assembly\Napoleon\scripts\user.script.txt
-     內容：
-       mod "napoleon_tc.pack";
+  把 napoleon_tc.pack 複製到遊戲的 data 資料夾即可，遊戲會自動載入。移除時刪除該檔案。
 
 本模組不會修改任何原有的遊戲檔案。其他同樣更改文字或字型的模組可能與本模組衝突。
 字型：昭源黑體、昭源宋體、Libre Baskerville（SIL Open Font License 1.1，見 licences 資料夾）。

@@ -1,7 +1,5 @@
 ﻿# Napoleon: Total War 繁體中文化 安裝／移除
-# Adds two things and changes no game file:
-#   <game>\data\napoleon_tc.pack
-#   one line, mod "napoleon_tc.pack";, in %APPDATA%\The Creative Assembly\Napoleon\scripts\user.script.txt
+# Adds one file, <game>\data\napoleon_tc.pack, and changes no game file. The game loads it by itself.
 [CmdletBinding()]
 param(
     [string]$GameDir,
@@ -10,7 +8,6 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $PackName = 'napoleon_tc.pack'
-$ModLine = 'mod "' + $PackName + '";'
 $OurLine = '^\s*mod\s+"?napoleon_tc\.pack"?\s*;?\s*$'
 
 function Find-Game {
@@ -32,19 +29,13 @@ function Find-Game {
     }
 }
 
-# The game reads user.script.txt as UTF-16. Every other line in it is kept.
-function Update-UserScript([bool]$add) {
+# Test versions were listed in user.script.txt, which would load the pack twice. Every other line is kept.
+function Remove-OldModLine {
     $path = Join-Path $ScriptDir 'user.script.txt'
-    $lines = @()
-    if (Test-Path -LiteralPath $path) {
-        $lines = @([IO.File]::ReadAllLines($path, [Text.Encoding]::Default))
-        $backup = "$path.napoleon_tc.bak"
-        if (-not (Test-Path -LiteralPath $backup)) { Copy-Item -LiteralPath $path -Destination $backup }
-    } elseif (-not $add) { return }
+    if (-not (Test-Path -LiteralPath $path)) { return }
+    $lines = @([IO.File]::ReadAllLines($path, [Text.Encoding]::Default))
     $kept = @($lines | Where-Object { $_ -notmatch $OurLine })
-    if ($add) { $kept += $ModLine }
-    New-Item -ItemType Directory -Force -Path $ScriptDir | Out-Null
-    [IO.File]::WriteAllLines($path, [string[]]$kept, [Text.Encoding]::Unicode)
+    if ($kept.Count -ne $lines.Count) { [IO.File]::WriteAllLines($path, [string[]]$kept, [Text.Encoding]::Unicode) }
 }
 
 try {
@@ -57,13 +48,12 @@ try {
         throw '請先關閉遊戲 / Close the game first'
     }
     $target = Join-Path (Join-Path $GameDir 'data') $PackName
+    Remove-OldModLine
     if ($Remove) {
-        Update-UserScript $false
         if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target }
         Write-Host '已移除繁體中文化。 / Removed.'
     } else {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $PackName) -Destination $target -Force
-        Update-UserScript $true
         Write-Host "已安裝到 / Installed to: $target"
     }
     exit 0

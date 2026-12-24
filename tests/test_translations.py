@@ -26,3 +26,9 @@ def test_missing_strings_are_reported():
     files, chars, missing = build.translate(rows, {"1": "選項"}, {}, {})
     assert [r["key"] for r in missing] == ["b"]
     assert "選" in chars and list(files) == ["text\\ui.loc"]
+
+
+def test_overrides_name_real_strings():
+    rows = tables.read(build.OVERRIDES)
+    assert {(r["file"], r["key"]) for r in rows} <= {(r["file"], r["key"]) for r in LAYOUT}
+    assert all(r["zh"] for r in rows)

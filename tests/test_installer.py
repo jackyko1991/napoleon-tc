@@ -30,19 +30,24 @@ def test_install_twice_then_remove(box):
     run()
     run()
     assert pack.read_bytes() == b"pack"
-    assert script.read_bytes()[:2] == b"\xff\xfe"
-    assert script.read_text("utf-16").splitlines() == [LINE]
+    assert not script.exists()
     run("-Remove")
     assert not pack.exists()
-    assert script.read_text("utf-16").splitlines() == []
 
 
 @pytest.mark.parametrize("encoding", ["utf-16", "utf-8"])
-def test_other_mods_are_kept(box, encoding):
+def test_old_line_goes_and_other_mods_stay(box, encoding):
     run, _, script = box
     script.parent.mkdir()
-    script.write_text("mod other.pack;\n", encoding)
+    script.write_text(f"mod other.pack;\n{LINE}\n", encoding)
     run()
-    assert script.read_text("utf-16").splitlines() == ["mod other.pack;", LINE]
-    run("-Remove")
     assert script.read_text("utf-16").splitlines() == ["mod other.pack;"]
+
+
+def test_unrelated_script_is_not_touched(box):
+    run, _, script = box
+    script.parent.mkdir()
+    script.write_bytes(b"mod other.pack;\n")
+    run()
+    run("-Remove")
+    assert script.read_bytes() == b"mod other.pack;\n"

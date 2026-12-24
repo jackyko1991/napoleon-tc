@@ -44,7 +44,8 @@ class Pack:
             return fh.read(entry.size)
 
 
-def build(files: dict[str, bytes], pack_type: int = MOD) -> bytes:
+def build(files: dict[str, bytes], pack_type: int = MOVIE) -> bytes:
+    """MOVIE packs are loaded at startup, after the patch packs. MOD packs come after the game has read localisation.loc."""
     names = sorted(files, key=str.lower)
     index = b"".join(struct.pack("<I", len(files[n])) + n.encode("ascii") + b"\0" for n in names)
     return HEADER.pack(MAGIC, pack_type, 0, 0, len(names), len(index)) + index + b"".join(files[n] for n in names)

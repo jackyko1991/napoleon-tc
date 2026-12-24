@@ -1,0 +1,8 @@
+.pixi/
+build/
+dist/
+source_en/
+local.toml
+__pycache__/
+.pytest_cache/
+fonts/

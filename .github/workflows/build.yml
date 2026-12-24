@@ -1,0 +1,79 @@
+name: Build
+
+# Every push and pull request: tests, plus a trial build of the pack.
+# A tag such as v1.0.0: a complete build, zipped with the installer and published as a release.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest  # the installer tests need Windows PowerShell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          cache: true
+      - uses: actions/cache@v4
+        with:
+          path: fonts
+          key: fonts-${{ hashFiles('tools/fetch_fonts.py') }}
+          enableCrossOsArchive: true
+      - run: pixi run fonts
+      - run: pixi run test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          cache: true
+      - uses: actions/cache@v4
+        with:
+          path: fonts
+          key: fonts-${{ hashFiles('tools/fetch_fonts.py') }}
+          enableCrossOsArchive: true
+      - run: pixi run fonts
+      - name: Trial build
+        if: github.ref_type != 'tag'
+        run: pixi run build-check && pixi run package
+      - name: Release build
+        if: github.ref_type == 'tag'
+        run: pixi run build && pixi run package "$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
+        with:
+          name: release
+          path: dist/napoleon-tc-*
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - run: sha256sum --check *.sha256
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          pre=""; case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" napoleon-tc-* --verify-tag $pre \
+            --title "Napoleon: Total War 繁體中文化 $GITHUB_REF_NAME" \
+            --notes "下載 zip，解壓後執行 install.bat。 / Download the zip, unpack it and run install.bat."

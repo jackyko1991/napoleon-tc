@@ -1,0 +1,28 @@
+[workspace]
+name = "napoleon-tc"
+version = "0.1.0"
+description = "Traditional Chinese localisation for Napoleon: Total War"
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64"]
+
+[dependencies]
+python = "3.12.*"
+fonttools = "*"
+pillow = "*"
+numpy = "*"
+pytest = "*"
+
+[activation.env]
+PYTHONUTF8 = "1"
+PYTHONPATH = "tools"
+
+[tasks]
+fonts = "python tools/fetch_fonts.py"
+test = "pytest -q tests"
+# Needs the installed game:
+extract = "python tools/extract.py"
+build-local = "python tools/build.py --fill-english"
+# Needs only this repository and the downloaded fonts (this is what GitHub runs):
+build = "python tools/build.py"
+build-check = "python tools/build.py --partial"
+package = "python tools/package.py"
